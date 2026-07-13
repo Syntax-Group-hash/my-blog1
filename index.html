@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>King John — Build Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================================
+     TOKENS
+  ============================================ */
+  :root{
+    --paper:      #F6F4EE;
+    --paper-2:    #EEEAE0;
+    --ink:        #15171B;
+    --ink-soft:   #4B4A44;
+    --muted:      #8B8676;
+    --line:       #DCD5C4;
+    --signal:     #F3B000;
+    --signal-ink: #4A3200;
+    --pine:       #0E5C4E;
+    --pine-soft:  #E3EEE8;
+
+    --serif: "Fraunces", Georgia, serif;
+    --sans:  "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono:  "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+
+    --radius: 3px;
+    --ease: cubic-bezier(.22,.7,.24,1);
+    --max: 1180px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* ============================================
+     RESET
+  ============================================ */
+  *,*::before,*::after{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img{ max-width:100%; display:block; }
+  a{ color: inherit; text-decoration:none; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,h2,h3,h4{ font-family: var(--serif); margin:0; font-weight:600; letter-spacing:-0.01em; }
+  p{ margin:0; }
+
+  ::selection{ background: var(--signal); color: var(--signal-ink); }
+
+  :focus-visible{
+    outline: 2px solid var(--pine);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ============================================
+     HEADER
+  ============================================ */
+  .site-header{
+    position: sticky;
+    top:0;
+    z-index: 50;
+    background: rgba(246,244,238,0.86);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    height: 74px;
+  }
+  .logo{
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .logo .cursor{
+    color: var(--signal-ink);
+    background: var(--signal);
+    padding: 0 3px;
+    margin-left: 2px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity: 0; } }
+
+  .nav{ display:flex; gap: 36px; }
+  .nav a{
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    position: relative;
+    padding: 4px 0;
+    transition: color .25s var(--ease);
+  }
+  .nav a::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-2px;
+    height: 2px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .3s var(--ease);
+  }
+  .nav a:hover{ color: var(--ink); }
+  .nav a:hover::after{ transform: scaleX(1); transform-origin: left; }
+
+  .nav-toggle{
+    display:none;
+    background:none;
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    width: 40px; height: 40px;
+    font-size: 16px;
+    cursor:pointer;
+  }
+
+  /* ============================================
+     HERO
+  ============================================ */
+  .hero{
+    padding: 96px 0 76px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--pine);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .eyebrow .dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background: var(--pine);
+    box-shadow: 0 0 0 4px var(--pine-soft);
+  }
+  .hero-title{
+    font-size: clamp(2.2rem, 4.6vw, 3.75rem);
+    line-height: 1.06;
+    max-width: 16ch;
+    margin-bottom: 26px;
+  }
+  .meta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  .meta .sep{ color: var(--line); }
+  .snippet{
+    max-width: 62ch;
+    font-size: 1.09rem;
+    color: var(--ink-soft);
+    margin-bottom: 30px;
+  }
+  .read-link{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 4px;
+    transition: border-color .25s var(--ease), gap .25s var(--ease), color .25s var(--ease);
+  }
+  .read-link .arrow{ transition: transform .25s var(--ease); }
+  .read-link:hover{ border-color: var(--signal); color: var(--ink); gap: 13px; }
+  .read-link:hover .arrow{ transform: translateX(2px); }
+
+  /* ============================================
+     SECTION HEAD (shared)
+  ============================================ */
+  .section-head{
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+  }
+  .section-head h2{ font-size: 1.9rem; }
+  .section-label{
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ============================================
+     POSTS GRID
+  ============================================ */
+  .posts{ padding: 88px 0; border-bottom: 1px solid var(--line); }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+  }
+
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 26px 26px;
+    display:flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .card:hover{
+    transform: translateY(-5px);
+    border-color: var(--ink);
+    box-shadow: 6px 6px 0 var(--signal);
+  }
+  .card-top{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card-top .hash{ color: var(--pine); }
+  .card h3{
+    font-size: 1.24rem;
+    line-height: 1.28;
+  }
+  .card p{
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    flex-grow: 1;
+  }
+  .tags{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .tags span{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--pine);
+    background: var(--pine-soft);
+    padding: 4px 9px;
+    border-radius: 20px;
+  }
+
+  /* ============================================
+     PROJECTS
+  ============================================ */
+  .projects{ padding: 88px 0; border-bottom: 1px solid var(--line); }
+  .proj-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+  }
+  .proj-card{
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 26px;
+    transition: transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .proj-card:hover{
+    transform: translateY(-5px);
+    border-color: var(--ink);
+    box-shadow: 6px 6px 0 var(--pine-soft);
+  }
+  .proj-index{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--signal-ink);
+    background: var(--signal);
+    display:inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+  }
+  .proj-card h3{ font-size: 1.2rem; margin-bottom: 10px; }
+  .proj-card p{ color: var(--ink-soft); font-size: 0.95rem; margin-bottom: 18px; }
+  .proj-stack{
+    display:flex; flex-wrap: wrap; gap: 8px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft);
+  }
+  .proj-stack span{
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  /* ============================================
+     ABOUT / PROSE DEMO
+  ============================================ */
+  .about{ padding: 92px 0; border-bottom: 1px solid var(--line); }
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1.6fr 0.9fr;
+    gap: 64px;
+  }
+  .prose h2{ font-size: 2rem; margin-bottom: 22px; }
+  .prose p{
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    max-width: 62ch;
+    font-size: 1.02rem;
+  }
+  .prose h3{
+    font-size: 1.35rem;
+    margin: 34px 0 14px;
+  }
+  .prose blockquote{
+    margin: 30px 0;
+    padding: 6px 0 6px 24px;
+    border-left: 3px solid var(--signal);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.18rem;
+    color: var(--ink);
+    max-width: 56ch;
+  }
+  .prose code{
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--paper-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--pine);
+  }
+  .prose pre{
+    background: var(--ink);
+    color: #ECE9DF;
+    padding: 22px 24px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    margin: 26px 0;
+  }
+  .prose pre code{
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: 0.87rem;
+    line-height: 1.65;
+  }
+
+  .about-meta{
+    border-left: 1px solid var(--line);
+    padding-left: 40px;
+  }
+  .about-meta h4{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .about-meta dl{
+    display:grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 18px;
+    font-size: 0.92rem;
+  }
+  .about-meta dt{ color: var(--muted); }
+  .about-meta dd{ margin:0; font-weight: 500; }
+
+  /* ============================================
+     NEWSLETTER
+  ============================================ */
+  .newsletter{ padding: 92px 0; }
+  .newsletter-box{
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    padding: 60px 56px;
+    text-align:center;
+  }
+  .newsletter-box h2{
+    color: var(--paper);
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+  .newsletter-box > .wrap { padding:0; }
+  .newsletter-box p{
+    color: #B9B6AA;
+    max-width: 46ch;
+    margin: 0 auto 34px;
+  }
+  .sub-form{
+    display:flex;
+    align-items:center;
+    gap: 0;
+    max-width: 460px;
+    margin: 0 auto;
+    background: #21242B;
+    border: 1px solid #383B41;
+    border-radius: var(--radius);
+    padding: 6px 6px 6px 16px;
+  }
+  .sub-form .prompt{
+    font-family: var(--mono);
+    color: var(--signal);
+    margin-right: 8px;
+  }
+  .sub-form input{
+    flex:1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 0;
+  }
+  .sub-form input::placeholder{ color: #6F7178; }
+  .sub-form button{
+    background: var(--signal);
+    color: var(--signal-ink);
+    border: none;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 20px;
+    border-radius: 2px;
+    cursor:pointer;
+    transition: filter .2s var(--ease), transform .2s var(--ease);
+  }
+  .sub-form button:hover{ filter: brightness(1.08); transform: translateY(-1px); }
+
+  /* ============================================
+     FOOTER
+  ============================================ */
+  footer{ padding: 40px 0 60px; }
+  .footer-inner{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .socials{ display:flex; gap: 22px; }
+  .socials a{
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: color .2s var(--ease);
+  }
+  .socials a:hover{ color: var(--pine); }
+
+  /* ============================================
+     RESPONSIVE
+  ============================================ */
+  @media (max-width: 900px){
+    .grid{ grid-template-columns: repeat(2, 1fr); }
+    .proj-grid{ grid-template-columns: repeat(2, 1fr); }
+    .about-grid{ grid-template-columns: 1fr; }
+    .about-meta{ border-left:none; border-top: 1px solid var(--line); padding-left:0; padding-top: 30px; }
+  }
+
+  @media (max-width: 640px){
+    .wrap{ padding: 0 20px; }
+    .nav{
+      position:absolute;
+      top: 74px; left:0; right:0;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      flex-direction: column;
+      gap: 0;
+      display:none;
+    }
+    .nav.open{ display:flex; }
+    .nav a{ padding: 16px 20px; border-top: 1px solid var(--line); }
+    .nav a::after{ display:none; }
+    .nav-toggle{ display:block; }
+
+    .hero{ padding: 60px 0 48px; }
+    .posts,.projects,.about{ padding: 56px 0; }
+    .newsletter{ padding: 56px 0; }
+    .newsletter-box{ padding: 40px 24px; }
+
+    .grid{ grid-template-columns: 1fr; }
+    .proj-grid{ grid-template-columns: 1fr; }
+
+    .section-head{ margin-bottom: 30px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#" class="logo">king_john<span class="cursor">_</span></a>
+      <nav class="nav" id="mainNav">
+        <a href="#articles">Articles</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO / FEATURED ARTICLE -->
+    <section class="hero" id="articles">
+      <div class="wrap">
+        <p class="eyebrow"><span class="dot"></span> Featured Entry · 007</p>
+        <h1 class="hero-title">Rebuilding a Bank's Landing Page With Nothing But Bootstrap and AngularJS</h1>
+        <div class="meta">
+          <time datetime="2026-07-09">Jul 09, 2026</time>
+          <span class="sep">/</span>
+          <span>7 min read</span>
+        </div>
+        <p class="snippet">
+          No npm, no build step, no extra dependencies — just a CDN link and a deadline. Here's what
+          a one-page corporate site for a real Ghanaian company taught me about working inside
+          constraints instead of around them.
+        </p>
+        <a href="#" class="read-link">Read the article <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- RECENT POSTS GRID -->
+    <section class="posts">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Recent Entries</h2>
+          <p class="section-label">// six builds, bugs, and lessons</p>
+        </div>
+
+        <div class="grid">
+
+          <article class="card">
+            <div class="card-top"><span class="hash">#4f2a9c1</span><time datetime="2026-06-28">Jun 28, 2026</time></div>
+            <h3>Why I Stopped Reaching for a Library and Started Reading the Manual</h3>
+            <p>A stack-adherence rule on a class project forced me to solve problems with tools I already had instead of the first package I could find.</p>
+            <div class="tags"><span>#Bootstrap</span><span>#WebDev</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top"><span class="hash">#7c19e2b</span><time datetime="2026-06-19">Jun 19, 2026</time></div>
+            <h3>AngularJS in 2026: Notes From a Class Project That Wouldn't Die</h3>
+            <p>Two-way binding, controllers, and directives — an honest account of building a modern UI on a decade-old framework, on purpose.</p>
+            <div class="tags"><span>#AngularJS</span><span>#Frontend</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top"><span class="hash">#0da55f3</span><time datetime="2026-06-05">Jun 05, 2026</time></div>
+            <h3>Joins, Stored Procedures, and the Semester I Finally Understood SQL</h3>
+            <p>Notes from a university database exercise — departments, students, payments — and the queries that made relational thinking click.</p>
+            <div class="tags"><span>#SQL</span><span>#Databases</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top"><span class="hash">#b81f6a4</span><time datetime="2026-05-27">May 27, 2026</time></div>
+            <h3>What Vogel's Approximation Method Taught Me About Debugging</h3>
+            <p>An Operations Research technique for cutting cost, and why its logic quietly resembles hunting down an expensive code path.</p>
+            <div class="tags"><span>#OperationsResearch</span><span>#CS</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top"><span class="hash">#e309cd7</span><time datetime="2026-05-14">May 14, 2026</time></div>
+            <h3>Reselling Data Bundles Taught Me More About Systems Than My Textbooks</h3>
+            <p>Running a small business alongside a CS degree — on margins, word-of-mouth, and treating a storefront like a piece of software.</p>
+            <div class="tags"><span>#Business</span><span>#Systems</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top"><span class="hash">#1a4c8f0</span><time datetime="2026-05-02">May 02, 2026</time></div>
+            <h3>Reading Financial Statements Like Source Code: My First Year on the GSE</h3>
+            <p>What buying my first shares on the Ghana Stock Exchange has in common with reading someone else's codebase for the first time.</p>
+            <div class="tags"><span>#Investing</span><span>#GSE</span></div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="projects" id="projects">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Selected Work</h2>
+          <p class="section-label">// things I've shipped</p>
+        </div>
+
+        <div class="proj-grid">
+
+          <div class="proj-card">
+            <span class="proj-index">01</span>
+            <h3>GOIL PLC — Landing Page</h3>
+            <p>A one-page corporate site built strictly on CDN Bootstrap 5 and AngularJS, no extra tooling allowed.</p>
+            <div class="proj-stack"><span>Bootstrap 5</span><span>AngularJS</span><span>HTML5</span></div>
+          </div>
+
+          <div class="proj-card">
+            <span class="proj-index">02</span>
+            <h3>GCB Bank — Landing Page</h3>
+            <p>An earlier version of the same brief, refined into a cleaner layout and a faster load on the second attempt.</p>
+            <div class="proj-stack"><span>Bootstrap 5</span><span>AngularJS</span><span>CSS3</span></div>
+          </div>
+
+          <div class="proj-card">
+            <span class="proj-index">03</span>
+            <h3>John's Data Hub</h3>
+            <p>A data-reselling storefront run in partnership with a close friend — customers order directly, no middlemen.</p>
+            <div class="proj-stack"><span>Datamart GH</span><span>WhatsApp</span><span>Ops</span></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT + TYPOGRAPHY DEMO -->
+    <section class="about" id="about">
+      <div class="wrap about-grid">
+
+        <div class="prose">
+          <h2>About the log</h2>
+          <p>
+            I'm King John, a computer science student at Kumasi Technical University. This is
+            where I write down what I'm building — class projects, side businesses, and the
+            occasional stock trade — in roughly the order I learn it.
+          </p>
+          <p>
+            Most weeks that means a web project built under a strict tech-stack constraint, a
+            database exercise I'm also trying to teach to classmates, or a note on what running
+            a small data business has taught me about paying attention to margins.
+          </p>
+
+          <blockquote>
+            "Constraints aren't the enemy of good work. Most of the time, they're the reason it turns out clean."
+          </blockquote>
+
+          <h3>How I write about code</h3>
+          <p>
+            When a post includes a snippet, I try to show the smallest version of the idea —
+            like this loop over a payments table, using <code>WHERE</code> and <code>JOIN</code>
+            instead of pulling in anything heavier than the stack actually needs:
+          </p>
+
+          <pre><code>SELECT s.full_name, SUM(p.amount) AS total_paid
+FROM payments p
+JOIN students s ON s.student_id = p.student_id
+WHERE p.payment_date &gt;= '2026-01-01'
+GROUP BY s.full_name
+ORDER BY total_paid DESC;</code></pre>
+
+          <p>
+            No dependencies, no shortcuts — just the tool that was actually asked for, used well.
+          </p>
+        </div>
+
+        <aside class="about-meta">
+          <h4>Quick facts</h4>
+          <dl>
+            <dt>Studying</dt><dd>Computer Science, KsTU</dd>
+            <dt>Building</dt><dd>John's Data Hub</dd>
+            <dt>Stack</dt><dd>HTML, CSS, SQL, Python</dd>
+            <dt>Also into</dt><dd>Graphic design, GSE investing</dd>
+            <dt>Based in</dt><dd>Kumasi, Ghana</dd>
+          </dl>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter" id="contact">
+      <div class="wrap">
+        <div class="newsletter-box">
+          <h2>Get new entries in your inbox</h2>
+          <p>One email whenever I ship something worth writing about. No spam, no noise — just the log.</p>
+          <form class="sub-form" onsubmit="return false;">
+            <span class="prompt">&gt;</span>
+            <input type="email" placeholder="you@domain.com" required aria-label="Email address">
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p>© 2026 King John. Built with HTML, CSS, and late nights.</p>
+      <div class="socials">
+        <a href="#">GitHub</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('navToggle');
+    const nav = document.getElementById('mainNav');
+    toggle.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', isOpen);
+    });
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  </script>
+
+</body>
+</html>
